@@ -1,0 +1,127 @@
+{
+  "info": {
+    "name": "ShiftPro API",
+    "description": "Employee Shift Scheduling & Attendance Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "accessToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Test User\",\"email\":\"test@shiftpro.com\",\"password\":\"password123\",\"role\":\"employee\"}"
+            }
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["const r = pm.response.json(); if(r.data?.accessToken) pm.collectionVariables.set('accessToken', r.data.accessToken);"]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"admin@shiftpro.com\",\"password\":\"password123\"}"
+            }
+          }
+        },
+        {
+          "name": "Login (Manager)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["const r = pm.response.json(); if(r.data?.accessToken) pm.collectionVariables.set('accessToken', r.data.accessToken);"]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\"email\":\"sarah.chen@shiftpro.com\",\"password\":\"password123\"}" }
+          }
+        },
+        {
+          "name": "Login (Employee)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["const r = pm.response.json(); if(r.data?.accessToken) pm.collectionVariables.set('accessToken', r.data.accessToken);"]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\"email\":\"emily.r@shiftpro.com\",\"password\":\"password123\"}" }
+          }
+        },
+        { "name": "Get Me", "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Refresh Token", "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/refresh" } },
+        { "name": "Logout", "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Employees",
+      "item": [
+        { "name": "List Employees", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/employees?page=1&limit=10", "query": [{"key":"page","value":"1"},{"key":"limit","value":"10"},{"key":"search","value":""},{"key":"status","value":""}] }, "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Get Managers", "request": { "method": "GET", "url": "{{baseUrl}}/api/employees/managers", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Create Employee", "request": { "method": "POST", "url": "{{baseUrl}}/api/employees", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"New Employee\",\"email\":\"new@shiftpro.com\",\"password\":\"password123\",\"department\":\"Engineering\",\"branch\":\"HQ\",\"designation\":\"Developer\",\"role\":\"employee\"}" } } },
+        { "name": "Update Employee", "request": { "method": "PUT", "url": "{{baseUrl}}/api/employees/:id", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"active\",\"designation\":\"Senior Developer\"}" } } },
+        { "name": "Delete Employee", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/employees/:id", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Shifts",
+      "item": [
+        { "name": "List Shifts", "request": { "method": "GET", "url": "{{baseUrl}}/api/shifts?page=1&limit=10", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Calendar Shifts", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/shifts/calendar?start_date=2025-01-01&end_date=2025-01-31" }, "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Create Shift", "request": { "method": "POST", "url": "{{baseUrl}}/api/shifts", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"employee_id\":\"EMPLOYEE_ID_HERE\",\"shift_date\":\"2025-02-15\",\"start_time\":\"09:00\",\"end_time\":\"17:00\",\"branch\":\"HQ\"}" } } },
+        { "name": "Update Shift", "request": { "method": "PUT", "url": "{{baseUrl}}/api/shifts/:id", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "body": { "mode": "raw", "raw": "{\"status\":\"completed\"}" } } },
+        { "name": "Cancel Shift", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/shifts/:id", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "item": [
+        { "name": "Check In", "request": { "method": "POST", "url": "{{baseUrl}}/api/attendance/checkin", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Check Out", "request": { "method": "POST", "url": "{{baseUrl}}/api/attendance/checkout", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Get Today Status", "request": { "method": "GET", "url": "{{baseUrl}}/api/attendance/status", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "My Attendance", "request": { "method": "GET", "url": "{{baseUrl}}/api/attendance/my?page=1&limit=10", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "All Attendance (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/api/attendance?page=1", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Today's Attendance (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/api/attendance/today", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Leaves",
+      "item": [
+        { "name": "Apply for Leave", "request": { "method": "POST", "url": "{{baseUrl}}/api/leaves", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"leave_type\":\"annual\",\"start_date\":\"2025-03-10\",\"end_date\":\"2025-03-12\",\"reason\":\"Family vacation\"}" } } },
+        { "name": "List Leaves", "request": { "method": "GET", "url": "{{baseUrl}}/api/leaves?page=1&status=pending", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Approve Leave", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/leaves/:id/review", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"approved\"}" } } },
+        { "name": "Reject Leave", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/leaves/:id/review", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"rejected\",\"rejection_reason\":\"Business critical period\"}" } } },
+        { "name": "Cancel Leave", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/leaves/:id/cancel", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        { "name": "Admin Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/dashboard/stats", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "My Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/dashboard/my-stats", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    }
+  ]
+}
